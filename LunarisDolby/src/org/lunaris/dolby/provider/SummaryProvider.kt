@@ -10,6 +10,7 @@ package org.lunaris.dolby.provider
 
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.Context
 import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
@@ -56,8 +57,10 @@ class SummaryProvider : ContentProvider() {
 
     private fun getDolbySummary(): String {
         val context = context ?: return ""
-        val repository = DolbyRepository(context)
-        
+        return DolbyRepository(context).use { getDolbySummary(context, it) }
+    }
+
+    private fun getDolbySummary(context: Context, repository: DolbyRepository): String {
         if (!repository.getDolbyEnabled()) {
             return context.getString(R.string.dolby_off)
         }
