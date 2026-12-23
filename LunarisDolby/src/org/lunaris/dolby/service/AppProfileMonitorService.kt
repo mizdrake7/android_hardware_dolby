@@ -60,7 +60,10 @@ class AppProfileMonitorService : Service() {
                 captureOriginalProfile()
                 startMonitoring()
             }
-            ACTION_STOP_MONITORING -> stopMonitoring()
+            ACTION_STOP_MONITORING -> {
+                stopMonitoring()
+                stopSelf(startId)
+            }
             else -> {
                 val prefs = getSharedPreferences("dolby_prefs", Context.MODE_PRIVATE)
                 if (prefs.getBoolean(PREF_MONITORING_ENABLED, false)) {
@@ -128,6 +131,11 @@ class AppProfileMonitorService : Service() {
             
             DolbyConstants.dlog(TAG, "Stopped monitoring foreground app")
         }
+
+        hasOriginalProfile = false
+        originalProfile = -1
+        lastPackageName.set(null)
+        lastEventQueryTime = 0
     }
 
     private fun isHeadphoneConnected(): Boolean {
